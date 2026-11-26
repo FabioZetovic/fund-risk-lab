@@ -1,0 +1,16 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Pytest cache
+.pytest_cache/
+
+# Raw API snapshots stay local until the analysis snapshot is chosen (phase 3)
+data/raw/*.json
