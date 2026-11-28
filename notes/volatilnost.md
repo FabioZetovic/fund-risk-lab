@@ -234,26 +234,28 @@ Ako je tipični tjedni pomak 2 %, tipični godišnji pomak **nije** 52 × 2 % = 
 
 ### `returns.py`: od cijena do tjednih prinosa
 
-```python
-df["week_end"] = df["date"].dt.to_period("W-SUN").dt.end_time.dt.normalize()
-```
-Svakom danu dodaje nedjelju kojom završava njegov tjedan (tjedan ide Pon–Ned).
+Tjedni i mjesečni prinosi dijele iste funkcije (`period_prices`, `period_returns`). `weekly_returns` ih samo poziva s periodom `"W-SUN"`.
 
 ```python
-last = df.groupby(["fund_id", "week_end"]).tail(1)
+df["period"] = df["date"].dt.to_period(freq)
+```
+Svakom danu dodaje period u koji pada, npr. srijeda 2024-01-03 dobije tjedan 2024-01-01/2024-01-07 (tjedan ide Pon–Ned).
+
+```python
+last = df.groupby(["fund_id", "period"]).tail(1)
 ```
 Uzima zadnju stvarnu cijenu za svaki (fond, tjedan). U Excelu: pivot "zadnji unos".
 
 ```python
 prev_value = by_fund["value"].shift(1)
-weekly["weekly_return"] = weekly["value"] / prev_value - 1
+df[column] = df["value"] / prev_value - 1
 ```
 `shift(1)` unutar fonda daje cijenu prethodnog tjedna **istog** fonda. Isto kao `=B3/B2-1` u Excelu, ali ne preko granice dva fonda.
 
 ```python
-consecutive = (weekly["week_end"] - prev_week) == pd.Timedelta(days=7)
+consecutive = df["period"] == prev_period + 1
 ```
-Zadržava samo prinose gdje je prethodni tjedan točno 7 dana ranije (pravilo iz poglavlja 4).
+`Period + 1` je sljedeći tjedan, pa se zadržavaju samo prinosi gdje su dva tjedna jedan do drugog (pravilo iz poglavlja 4).
 
 ### `metrics.py`: volatilnost
 

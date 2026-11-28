@@ -78,3 +78,35 @@ def drawdown_by_fund(prices: pd.DataFrame) -> pd.DataFrame:
         row = max_drawdown(group.set_index("date")["value"])
         rows.append({"fund_id": fund_id, **row})
     return pd.DataFrame(rows)
+
+
+def historical_var(returns: pd.Series, level: float = 0.95, min_returns: int = 20) -> float:
+    """Historical Value at Risk: the return that was beaten only in the worst (1 - level) of periods.
+
+    With level=0.95 on monthly returns this answers: "in 95% of past months the
+    fund did better than this". Returned as a return (negative = loss),
+    e.g. -0.04 means a 4% monthly loss.
+
+    The quantile uses interpolation="lower": it always picks a return that
+    actually happened, never a value between two observations, and it is the
+    more cautious choice of the two neighbours.
+
+    With fewer than min_returns observations the tail is just one or two
+    months, so the function returns NaN instead of a number that looks
+    precise but is not.
+    """
+    if len(returns) < min_returns:
+        return float("nan")
+    return float(returns.quantile(1 - level, interpolation="lower"))
+
+
+def var_by_fund(monthly: pd.DataFrame, level: float = 0.95, min_returns: int = 20) -> pd.DataFrame:
+    """One row per fund: number of monthly returns and historical VaR."""
+    grouped = monthly.groupby("fund_id")["monthly_return"]
+    result = pd.DataFrame(
+        {
+            "n_returns": grouped.size(),
+            "var": grouped.apply(historical_var, level=level, min_returns=min_returns),
+        }
+    )
+    return result.reset_index()

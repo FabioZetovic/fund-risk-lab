@@ -6,5 +6,6 @@ the code:
 
 - [volatilnost.md](volatilnost.md): weekly returns and annualised volatility
 - [drawdown.md](drawdown.md): maximum drawdown
+- [var.md](var.md): monthly returns and historical Value at Risk
 
 The project documentation itself is in the main [README](../README.md).

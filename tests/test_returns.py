@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from fund_risk_lab.returns import weekly_prices, weekly_returns
+from fund_risk_lab.returns import monthly_returns, weekly_prices, weekly_returns
 
 
 def make_prices(rows):
@@ -91,3 +91,35 @@ def test_funds_are_never_mixed():
     assert list(a) == pytest.approx([0.10])
     assert list(b) == pytest.approx([0.10])
     assert len(returns) == 2
+
+
+# ---------- monthly ----------
+
+
+def test_monthly_returns_use_last_price_in_month():
+    prices = make_prices(
+        [
+            ("a", "2024-01-10", 90),
+            ("a", "2024-01-31", 100),  # last in January
+            ("a", "2024-02-15", 130),
+            ("a", "2024-02-29", 110),  # last in February
+        ]
+    )
+    returns = monthly_returns(prices)
+    assert len(returns) == 1
+    assert returns.loc[0, "monthly_return"] == pytest.approx(0.10)
+    assert returns.loc[0, "month_end"] == pd.Timestamp("2024-02-29")
+
+
+def test_monthly_return_across_missing_month_is_dropped():
+    prices = make_prices(
+        [
+            ("a", "2024-01-31", 100),
+            # February: no price
+            ("a", "2024-03-29", 120),
+            ("a", "2024-04-30", 126),
+        ]
+    )
+    returns = monthly_returns(prices)
+    assert list(returns["month_end"]) == [pd.Timestamp("2024-04-30")]
+    assert returns.loc[0, "monthly_return"] == pytest.approx(0.05)

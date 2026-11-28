@@ -6,7 +6,9 @@ import pytest
 from fund_risk_lab.metrics import (
     annualised_volatility,
     drawdown_by_fund,
+    historical_var,
     max_drawdown,
+    var_by_fund,
     volatility_by_fund,
 )
 
@@ -118,3 +120,59 @@ def test_drawdown_by_fund_keeps_funds_apart():
     result = drawdown_by_fund(prices).set_index("fund_id")
     assert result.loc["a", "max_drawdown"] == pytest.approx(-0.50)
     assert result.loc["b", "max_drawdown"] == 0
+
+
+# ---------- historical VaR ----------
+
+
+def test_var_picks_known_return_from_twenty():
+    # 20 returns: -10 %, -9 %, ..., +9 % (in steps of 1 %).
+    # 5 % of 20 = 1 observation in the tail; position (n - 1) * 0.05 = 0.95,
+    # "lower" rounds down to position 0 -> the worst month, -10 %.
+    returns = pd.Series([i / 100 for i in range(-10, 10)])
+    assert historical_var(returns) == pytest.approx(-0.10)
+
+
+def test_var_on_hundred_returns():
+    # 100 returns: -50 %, -49 %, ..., +49 %. Position 99 * 0.05 = 4.95 -> 4,
+    # the 5th worst month, -46 %.
+    returns = pd.Series([i / 100 for i in range(-50, 50)])
+    assert historical_var(returns) == pytest.approx(-0.46)
+
+
+def test_var_does_not_depend_on_order():
+    returns = pd.Series([i / 100 for i in range(-50, 50)])
+    shuffled = returns.sample(frac=1, random_state=0)
+    assert historical_var(shuffled) == historical_var(returns)
+
+
+def test_var_is_an_observed_return():
+    returns = pd.Series([0.013, -0.071, 0.002, -0.029, 0.044] * 5)
+    assert historical_var(returns) in set(returns)
+
+
+def test_var_at_99_is_at_least_as_bad_as_at_95():
+    returns = pd.Series([i / 100 for i in range(-50, 50)])
+    assert historical_var(returns, level=0.99) <= historical_var(returns, level=0.95)
+
+
+def test_var_with_too_few_returns_is_nan():
+    returns = pd.Series([0.01] * 19)
+    assert math.isnan(historical_var(returns))
+    assert not math.isnan(historical_var(returns, min_returns=10))
+
+
+def test_var_by_fund_keeps_funds_apart():
+    monthly = pd.DataFrame(
+        {
+            "fund_id": ["a"] * 20 + ["b"] * 20 + ["short"] * 5,
+            "monthly_return": [i / 100 for i in range(-10, 10)]
+            + [i / 1000 for i in range(-10, 10)]
+            + [0.01] * 5,
+        }
+    )
+    result = var_by_fund(monthly).set_index("fund_id")
+    assert result.loc["a", "var"] == pytest.approx(-0.10)
+    assert result.loc["b", "var"] == pytest.approx(-0.010)
+    assert math.isnan(result.loc["short", "var"])
+    assert result.loc["short", "n_returns"] == 5
