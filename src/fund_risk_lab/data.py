@@ -8,6 +8,7 @@ import pandas as pd
 # Project root is three levels up from this file: src/fund_risk_lab/data.py
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
+EXCLUSIONS_PATH = PROJECT_ROOT / "data" / "exclusions.csv"
 
 
 def latest_snapshot(raw_dir: Path = RAW_DIR) -> Path:
@@ -85,3 +86,29 @@ def build_prices(raw: dict) -> pd.DataFrame:
         raise ValueError("a fund has two prices on the same date")
 
     return prices.sort_values(["fund_id", "date"]).reset_index(drop=True)
+
+
+def load_exclusions(path: Path = EXCLUSIONS_PATH) -> pd.DataFrame:
+    """Hand-reviewed prices to drop, one row per (fund_id, date), each with a reason."""
+    exclusions = pd.read_csv(path)
+    exclusions["date"] = pd.to_datetime(exclusions["date"])
+    if exclusions["reason"].isna().any():
+        raise ValueError("every exclusion needs a reason")
+    return exclusions
+
+
+def apply_exclusions(prices: pd.DataFrame, exclusions: pd.DataFrame) -> pd.DataFrame:
+    """Drop the listed prices. The raw snapshot itself is never changed.
+
+    Every exclusion must match exactly one existing price, so a typo in the
+    list fails loudly instead of silently excluding nothing.
+    """
+    keys = ["fund_id", "date"]
+    # indicator=True adds a "_merge" column saying whether each row was found in both tables.
+    matched = exclusions[keys].merge(prices[keys], on=keys, how="left", indicator=True)
+    missing = matched[matched["_merge"] == "left_only"]
+    if not missing.empty:
+        raise ValueError(f"exclusions not found in prices:\n{missing[keys]}")
+
+    is_excluded = prices.set_index(keys).index.isin(exclusions.set_index(keys).index)
+    return prices[~is_excluded].reset_index(drop=True)

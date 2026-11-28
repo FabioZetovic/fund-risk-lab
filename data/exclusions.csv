@@ -1,0 +1,6 @@
+fund_id,date,reason
+LU2050470348,2022-05-13,"One-day spike: 123.83 -> 169.51 (+37%) -> 126.49 next trading day; not verified against an official NAV history (none found publicly); treated as a data error"
+HRERSIUEADE5,2022-01-01,"Drop on a market holiday: 98.42 -> 87.98 (-10.6%), back to 100.31 on 2022-01-05; the same values appear in Erste AM's own chart data (data.erste-am.com GEM_GRAPHICDATA_PERFORMANCE, checked 2026-11-28), so the anomaly is at the source, not in the BirajFond API"
+HRERSIUEADE5,2022-01-02,"Part of the same 2022-01-01..2022-01-04 drop-and-revert episode"
+HRERSIUEADE5,2022-01-03,"Part of the same 2022-01-01..2022-01-04 drop-and-revert episode"
+HRERSIUEADE5,2022-01-04,"Part of the same 2022-01-01..2022-01-04 drop-and-revert episode"

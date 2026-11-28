@@ -3,7 +3,15 @@ import copy
 import pandas as pd
 import pytest
 
-from fund_risk_lab.data import RAW_DIR, build_funds, build_prices, latest_snapshot, load_raw
+from fund_risk_lab.data import (
+    RAW_DIR,
+    apply_exclusions,
+    build_funds,
+    build_prices,
+    latest_snapshot,
+    load_exclusions,
+    load_raw,
+)
 
 
 def make_fund(fund_id, history, risk_date="2026-01-01"):
@@ -125,3 +133,38 @@ def test_real_snapshot_sanity():
     assert (funds["status"] == "open").sum() == 91
     assert set(funds["fund_id"]) == set(prices["fund_id"])
     assert (prices["value"] > 0).all()
+
+
+# ---------- exclusions ----------
+
+
+def make_exclusions(rows):
+    exclusions = pd.DataFrame(rows, columns=["fund_id", "date", "reason"])
+    exclusions["date"] = pd.to_datetime(exclusions["date"])
+    return exclusions
+
+
+def test_apply_exclusions_drops_only_listed_price(raw):
+    prices = build_prices(raw)
+    exclusions = make_exclusions([("b", "2024-01-02", "test")])
+    kept = apply_exclusions(prices, exclusions)
+    assert len(kept) == 2
+    assert list(zip(kept["fund_id"], kept["date"].dt.strftime("%Y-%m-%d"))) == [
+        ("a", "2024-01-02"),
+        ("b", "2024-01-03"),
+    ]
+
+
+def test_apply_exclusions_fails_on_unknown_row(raw):
+    prices = build_prices(raw)
+    exclusions = make_exclusions([("b", "2030-01-01", "typo in date")])
+    with pytest.raises(ValueError, match="not found"):
+        apply_exclusions(prices, exclusions)
+
+
+@pytest.mark.skipif(not has_snapshot, reason="no snapshot in data/raw")
+def test_real_exclusions_all_match_snapshot():
+    prices = build_prices(load_raw(latest_snapshot()))
+    exclusions = load_exclusions()
+    kept = apply_exclusions(prices, exclusions)
+    assert len(prices) - len(kept) == len(exclusions)
