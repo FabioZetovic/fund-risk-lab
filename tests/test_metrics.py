@@ -1,0 +1,120 @@
+import math
+
+import pandas as pd
+import pytest
+
+from fund_risk_lab.metrics import (
+    annualised_volatility,
+    drawdown_by_fund,
+    max_drawdown,
+    volatility_by_fund,
+)
+
+
+def test_constant_returns_give_zero_volatility():
+    # Not exactly 0: 0.01 has no exact binary form, so tiny rounding noise remains.
+    assert annualised_volatility(pd.Series([0.01] * 10)) == pytest.approx(0, abs=1e-12)
+
+
+def test_known_volatility():
+    # mean = 0, deviations = +-0.01
+    # sample variance = (0.01^2 + 0.01^2) / (2 - 1) = 0.0002
+    # weekly vol = sqrt(0.0002) = 0.014142..., annual = weekly * sqrt(52)
+    expected = math.sqrt(0.0002) * math.sqrt(52)
+    assert annualised_volatility(pd.Series([0.01, -0.01])) == pytest.approx(expected)
+    assert expected == pytest.approx(0.10198, abs=1e-5)
+
+
+def test_uses_sample_not_population_std():
+    returns = pd.Series([0.02, 0.0, -0.02, 0.0])
+    sample = returns.std(ddof=1) * math.sqrt(52)
+    population = returns.std(ddof=0) * math.sqrt(52)
+    assert annualised_volatility(returns) == pytest.approx(sample)
+    assert annualised_volatility(returns) != pytest.approx(population)
+
+
+@pytest.mark.parametrize("returns", [[], [0.05]])
+def test_fewer_than_two_returns_gives_nan(returns):
+    assert math.isnan(annualised_volatility(pd.Series(returns, dtype=float)))
+
+
+def test_custom_periods_per_year():
+    returns = pd.Series([0.01, -0.01])
+    weekly = annualised_volatility(returns, periods_per_year=1)
+    assert annualised_volatility(returns, periods_per_year=12) == pytest.approx(
+        weekly * math.sqrt(12)
+    )
+
+
+def test_volatility_by_fund_keeps_funds_apart():
+    weekly = pd.DataFrame(
+        {
+            "fund_id": ["calm", "calm", "calm", "wild", "wild", "single"],
+            "weekly_return": [0.01, 0.01, 0.01, 0.05, -0.05, 0.03],
+        }
+    )
+    result = volatility_by_fund(weekly).set_index("fund_id")
+
+    assert result.loc["calm", "volatility"] == pytest.approx(0, abs=1e-12)
+    assert result.loc["wild", "volatility"] == pytest.approx(
+        math.sqrt(0.005) * math.sqrt(52)
+    )
+    assert math.isnan(result.loc["single", "volatility"])
+    assert list(result.loc[["calm", "wild", "single"], "n_returns"]) == [3, 2, 1]
+
+
+# ---------- max drawdown ----------
+
+
+def series(values, start="2024-01-01"):
+    dates = pd.date_range(start, periods=len(values), freq="D")
+    return pd.Series(values, index=dates, dtype=float)
+
+
+def test_known_drawdown_with_recovery():
+    # peak 120 on day 2, trough 90 on day 3: 90 / 120 - 1 = -25 %, back above 120 on day 5
+    s = series([100, 120, 90, 110, 130])
+    result = max_drawdown(s)
+    assert result["max_drawdown"] == pytest.approx(-0.25)
+    assert result["peak_date"] == pd.Timestamp("2024-01-02")
+    assert result["trough_date"] == pd.Timestamp("2024-01-03")
+    assert result["recovery_date"] == pd.Timestamp("2024-01-05")
+
+
+def test_largest_of_several_drawdowns_wins():
+    # first fall 100 -> 95 (-5 %), second 110 -> 77 (-30 %)
+    s = series([100, 95, 110, 77, 80])
+    result = max_drawdown(s)
+    assert result["max_drawdown"] == pytest.approx(-0.30)
+    assert result["peak_date"] == pd.Timestamp("2024-01-03")
+
+
+def test_not_recovered_gives_nat():
+    result = max_drawdown(series([100, 80, 90]))
+    assert result["max_drawdown"] == pytest.approx(-0.20)
+    assert pd.isna(result["recovery_date"])
+
+
+def test_rising_prices_have_zero_drawdown():
+    result = max_drawdown(series([100, 101, 102, 103]))
+    assert result["max_drawdown"] == 0
+    assert pd.isna(result["trough_date"])
+
+
+def test_empty_series_gives_nan():
+    assert math.isnan(max_drawdown(pd.Series(dtype=float))["max_drawdown"])
+
+
+def test_drawdown_by_fund_keeps_funds_apart():
+    prices = pd.DataFrame(
+        {
+            "fund_id": ["a", "a", "a", "b", "b"],
+            "date": pd.to_datetime(
+                ["2024-01-01", "2024-01-02", "2024-01-03", "2024-01-01", "2024-01-02"]
+            ),
+            "value": [100.0, 50.0, 60.0, 10.0, 11.0],
+        }
+    )
+    result = drawdown_by_fund(prices).set_index("fund_id")
+    assert result.loc["a", "max_drawdown"] == pytest.approx(-0.50)
+    assert result.loc["b", "max_drawdown"] == 0
