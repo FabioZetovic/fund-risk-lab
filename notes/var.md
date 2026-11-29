@@ -147,6 +147,41 @@ Zato:
 - nikad ne reci *"VaR je najveći mogući gubitak"*,
 - za "koliko je loše kad je loše" postoji druga mjera, **Expected Shortfall** (CVaR): prosjek svih mjeseci iza VaR granice. Nije u ovom projektu, ali vrijedi znati da postoji. Regulativa za banke (Basel, FRTB) prešla je s VaR-a na ES upravo zbog ovog problema.
 
+### VaR, ES, najgori mjesec i drawdown: četiri različita broja
+
+Česta zabuna: *"VaR je najgori mjesec"* ili *"VaR je prosjek loših mjeseci"*. Nije ni jedno ni drugo. Na stvarnom fondu, **Eurizon Equity China A** (71 mjesečni prinos):
+
+```
+−11,9 %   ┐
+−10,5 %   │  4 mjeseca na granici i ispod nje
+ −9,8 %   │  → njihov prosjek = Expected Shortfall = −10,3 %
+ −9,2 %   ┘  ← VaR 95 % = ova granica
+ −8,5 %
+  ...       ← svi ostali mjeseci bolji od −9,2 %
+```
+
+| Mjera | China A | Što je | Pitanje na koje odgovara |
+|---|---|---|---|
+| **VaR 95 %** | −9,2 % | **prag** | Gdje počinju loši mjeseci? |
+| **Expected Shortfall** | −10,3 % | **prosjek ispod praga** | Kad je loše, koliko je loše u prosjeku? |
+| **Najgori mjesec** | −11,9 % | **minimum** | Koji je bio najgori pojedinačni mjesec? |
+| **Max drawdown** | −54,2 % | **ukupni pad od vrha do dna** | Koliko je fond pao kroz niz loših razdoblja (02/2021 → 02/2024)? |
+
+**Pravilo pamćenja: VaR = prag, ES = prosjek ispod praga.**
+
+**Analogija: upis na fakultet.** 200 kandidata, upisuje se 190 (95 %).
+- **VaR** je bodovni prag: kandidat na 190. mjestu imao je 62 boda.
+- **ES** je prosječan broj bodova onih koji nisu upali.
+- **Najgori mjesec** je kandidat s najmanje bodova.
+
+**Kako se VaR koristi:**
+1. **Za klasifikaciju:** mjesec gori od VaR-a spada među 5 % najgorih. VaR je jedan broj po fondu, a pojedini mjesec se uspoređuje s njim.
+2. **Kao pogled unaprijed:** *"Ako se budućnost ponaša kao prošlost, u 95 % mjeseci fond neće izgubiti više od 9,2 %."* To je češća upotreba u praksi, uz veliko "ako".
+
+**Zašto je drawdown toliko veći od svega ostaloga:** nijedan mjesec nije bio gori od −11,9 %, ali kroz tri godine loših mjeseci je bilo više nego dobrih i oni su se **nadovezivali**. VaR, ES i najgori mjesec gledaju **pojedinačne** mjesece, a drawdown gleda **niz**.
+
+> Za intervju: "VaR 95 % je granica gubitka koju fond u 95 % razdoblja nije premašio. Mjeseci gori od nje su onih 5 % najgorih, a koliko su gori, VaR ne kaže. Za to je Expected Shortfall."
+
 ---
 
 ## 7. Historijski u odnosu na parametarski VaR
