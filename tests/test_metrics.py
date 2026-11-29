@@ -8,6 +8,7 @@ from fund_risk_lab.metrics import (
     drawdown_by_fund,
     historical_var,
     max_drawdown,
+    mrm_class,
     var_by_fund,
     volatility_by_fund,
 )
@@ -176,3 +177,31 @@ def test_var_by_fund_keeps_funds_apart():
     assert result.loc["b", "var"] == pytest.approx(-0.010)
     assert math.isnan(result.loc["short", "var"])
     assert result.loc["short", "n_returns"] == 5
+
+
+# ---------- MRM class ----------
+
+
+@pytest.mark.parametrize(
+    "volatility, expected",
+    [
+        (0.0, 1),
+        (0.0049, 1),
+        (0.005, 2),  # lower bound belongs to the higher class
+        (0.0499, 2),
+        (0.05, 3),
+        (0.1199, 3),
+        (0.12, 4),
+        (0.20, 5),
+        (0.30, 6),
+        (0.7999, 6),
+        (0.80, 7),
+        (1.50, 7),
+    ],
+)
+def test_mrm_class_bands(volatility, expected):
+    assert mrm_class(volatility) == expected
+
+
+def test_mrm_class_nan():
+    assert math.isnan(mrm_class(float("nan")))

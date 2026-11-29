@@ -1,0 +1,48 @@
+"""Build one table with every fund's official risk class next to its measured risk."""
+
+import pandas as pd
+
+from fund_risk_lab.metrics import drawdown_by_fund, mrm_class, var_by_fund, volatility_by_fund
+from fund_risk_lab.returns import monthly_returns, weekly_returns
+
+# Agreed in the project plan: about 3 years of daily prices.
+MIN_PRICES = 750
+
+
+def fund_table(funds: pd.DataFrame, prices: pd.DataFrame) -> pd.DataFrame:
+    """One row per fund: KID risk class, measured risk metrics and the class implied by volatility.
+
+    realized_class: the MRM class (1-7) that the fund's weekly volatility falls into.
+    class_gap: KID risk class minus realized_class. Positive means the KID class
+    is higher than the measured volatility alone would give.
+    """
+    history = (
+        prices.groupby("fund_id")
+        .agg(n_prices=("value", "size"), first_date=("date", "min"), last_date=("date", "max"))
+        .reset_index()
+    )
+    volatility = volatility_by_fund(weekly_returns(prices)).rename(
+        columns={"n_returns": "n_weekly"}
+    )
+    drawdown = drawdown_by_fund(prices)[["fund_id", "max_drawdown"]]
+    var = var_by_fund(monthly_returns(prices)).rename(columns={"n_returns": "n_monthly"})
+
+    columns = ["fund_id", "name", "type", "status", "risk", "risk_source", "risk_date"]
+    table = (
+        funds[columns]
+        .merge(history, on="fund_id", how="left")
+        .merge(volatility, on="fund_id", how="left")
+        .merge(drawdown, on="fund_id", how="left")
+        .merge(var, on="fund_id", how="left")
+    )
+
+    # Int64 (capital I) is pandas' whole-number type that can also hold "missing".
+    table["realized_class"] = table["volatility"].map(mrm_class).astype("Int64")
+    table["class_gap"] = table["risk"] - table["realized_class"]
+    return table
+
+
+def eligible(table: pd.DataFrame, min_prices: int = MIN_PRICES) -> pd.DataFrame:
+    """Funds used in the main analysis: open to new money and with enough price history."""
+    keep = (table["status"] == "open") & (table["n_prices"] >= min_prices)
+    return table[keep].reset_index(drop=True)

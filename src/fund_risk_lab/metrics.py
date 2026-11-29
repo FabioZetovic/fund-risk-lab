@@ -110,3 +110,23 @@ def var_by_fund(monthly: pd.DataFrame, level: float = 0.95, min_returns: int = 2
         }
     )
     return result.reset_index()
+
+
+# Upper bounds of MRM classes 1-6 (class 7 is everything from 80% up).
+# Source: Commission Delegated Regulation (EU) 2017/653, Annex II, point 2,
+# consolidated text 02017R0653-20230101.
+MRM_UPPER_BOUNDS = [0.005, 0.05, 0.12, 0.20, 0.30, 0.80]
+
+
+def mrm_class(volatility: float) -> float:
+    """Map an annualised volatility to the market risk class 1-7.
+
+    Each class includes its lower bound and excludes its upper bound,
+    e.g. exactly 5% is class 3, not class 2. NaN in gives NaN out.
+    """
+    if pd.isna(volatility):
+        return float("nan")
+    for risk_class, upper in enumerate(MRM_UPPER_BOUNDS, start=1):
+        if volatility < upper:
+            return risk_class
+    return 7
