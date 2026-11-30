@@ -41,7 +41,7 @@ drawdown (−21.3%) is close to the typical SRI 4 equity fund (−24.3%) and
 far from the typical SRI 3 (−13.5%), and its monthly VaR (−5.0%) lies
 between the two, slightly closer to SRI 4.
 
-Two patterns explain why volatility alone understates this fund's risk.
+Two patterns help explain why volatility alone understates this fund's risk.
 First, it usually moves calmly (a typical weekly move of about 1.1%) but
 has occasional sharp drops: its three worst weeks were −4.7% to −5.2%,
 roughly four to five times a typical week. The regulation's Cornish-Fisher
