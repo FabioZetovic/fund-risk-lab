@@ -1,5 +1,7 @@
 # fund-risk-lab
 
+[![tests](https://github.com/FabioZetovic/fund-risk-lab/actions/workflows/tests.yml/badge.svg)](https://github.com/FabioZetovic/fund-risk-lab/actions/workflows/tests.yml)
+
 **Does the official risk class of Croatian retail investment funds match how much they actually moved?**
 
 Python · pandas · pytest · 80 tests · EU PRIIPs regulation
