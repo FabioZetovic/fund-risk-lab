@@ -78,3 +78,23 @@ Method note: daily volatility here uses log returns over all published
 prices in the five years to the KID date, annualised by the square root of
 the number of observations per year (about 351), without the Cornish-Fisher
 adjustment.
+
+---
+
+## 4. Eurizon HR Equity World fond (equity): KID SRI 4, measured class 3
+
+| Volatility (weekly) | Volatility (daily, to KID date) | Worst week | Max drawdown | Monthly VaR 95% |
+|---|---|---|---|---|
+| 11.3% | 10.55% | −7.5% | −18.5% | −4.9% |
+
+Weekly volatility is 11.3%, 0.7 percentage points below the 12% boundary,
+and daily volatility (the regulation's price frequency) is 10.55%, so the
+way volatility is measured does not explain the gap here; daily prices
+move the fund further from SRI 4. The fund has occasional sharp drops: its
+worst week (−7.5%) is about 4.7 times a typical week, and the whole
+−18.5% drawdown happened in about 7 weeks in spring 2025 (peak February,
+low April, back at the peak in October). The regulation's method
+penalises such sudden drops through the Cornish-Fisher adjustment, so the
+official SRI 4 is consistent with the combination of being close to the
+boundary and having sharp drops. This is a hypothesis until the
+Cornish-Fisher VEV is computed.
