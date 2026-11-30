@@ -170,3 +170,36 @@ is more than twice as deep (−54.2% vs −24.3%): it fell from a peak in
 February 2021 to a low in February 2024 and is still about 40% below that
 peak. Only its worst single week (−6.7%) is milder than the typical SRI 4
 fund (−8.4%): the losses came as a long decline rather than sudden crashes.
+
+---
+
+# Bond funds in 2022
+
+19 bond funds had a real price before 2022 (all open, all in the analysed
+set). 2022 return: last price of 2021 to last price of 2022.
+
+| KID SRI | Funds | Median 2022 return | Range |
+|---|---|---|---|
+| 1 | 1 | −0.7% | |
+| 2 | 14 | −11.5% | +0.1% to −17.7% |
+| 3 | 4 | −13.7% | −9.8% to −20.5% |
+
+In 2022 the ECB raised interest rates quickly, and bond prices fall when
+rates rise. Bond funds lost up to 17.7% (SRI 2) and 20.5% (SRI 3), with
+most reaching their low in October 2022.
+
+Funds with the same SRI 2 ended the year anywhere from +0.1% to −17.7%. SRI
+2 covers a wide volatility band (0.5% to 5%), and the same class holds very
+calm funds (ZB eplus: volatility 0.7%, 2022 +0.1%) and much more volatile
+ones (Erste BOND: volatility 4.8%, 2022 −16.5%). The median SRI 3 fund lost
+only about 2 percentage points more than the median SRI 2 fund, so the
+class did not separate 2022 losses well. What did separate them was the
+maturity of the bonds: the short-term bond funds lost the least (−0.7% to
+−4.7%), because their bonds mature soon and can be replaced by new bonds at
+the higher rates, while funds holding longer bonds are locked into the old,
+lower rates for longer (duration).
+
+Limitation: the SRI values are from current KIDs (dated 2025–2026), whose
+five-year window already includes 2022. We therefore cannot test whether
+the class shown to investors at the end of 2021 anticipated 2022, only how
+the current class lines up with what happened. SRI 3 has only four funds.
