@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from fund_risk_lab.analysis import eligible, fund_table
+from fund_risk_lab.analysis import eligible, fund_table, window_stats
 
 
 def make_funds():
@@ -70,3 +70,51 @@ def test_fund_table_worst_week_and_drawdown_dates():
     # wild's worst week is the fall back from 110 to 100: 100 / 110 - 1
     assert table.loc["wild", "worst_week"] == pytest.approx(100 / 110 - 1)
     assert pd.notna(table.loc["wild", "trough_date"])
+
+
+# ---------- window stats (e.g. the year 2022) ----------
+
+
+def prices_from(rows):
+    df = pd.DataFrame(rows, columns=["fund_id", "date", "value"])
+    df["date"] = pd.to_datetime(df["date"])
+    df["value"] = df["value"].astype(float)
+    return df
+
+
+def test_window_return_uses_last_price_before_start():
+    prices = prices_from(
+        [
+            ("a", "2021-12-15", 90),
+            ("a", "2021-12-31", 100),  # last price of 2021 = start
+            ("a", "2022-06-30", 80),
+            ("a", "2022-12-30", 90),  # last price of 2022 = end
+            ("a", "2023-01-05", 200),  # after the window: ignored
+        ]
+    )
+    result = window_stats(prices, "2022-01-01", "2022-12-31").set_index("fund_id")
+    assert result.loc["a", "window_return"] == pytest.approx(-0.10)
+    assert result.loc["a", "window_drawdown"] == pytest.approx(-0.20)
+    assert result.loc["a", "window_trough"] == pd.Timestamp("2022-06-30")
+
+
+def test_fund_starting_inside_window_is_skipped():
+    prices = prices_from(
+        [
+            ("old", "2021-12-31", 100),
+            ("old", "2022-12-30", 95),
+            ("new", "2022-03-01", 100),  # no price before 2022
+            ("new", "2022-12-30", 50),
+        ]
+    )
+    result = window_stats(prices, "2022-01-01", "2022-12-31")
+    assert list(result["fund_id"]) == ["old"]
+
+
+def test_drawdown_counts_fall_from_starting_price():
+    # Highest price is the starting one: a steady fall all year
+    prices = prices_from(
+        [("a", "2021-12-31", 100), ("a", "2022-05-31", 95), ("a", "2022-12-30", 90)]
+    )
+    result = window_stats(prices, "2022-01-01", "2022-12-31").set_index("fund_id")
+    assert result.loc["a", "window_drawdown"] == pytest.approx(-0.10)
