@@ -4,11 +4,10 @@ import pandas as pd
 import pytest
 
 from fund_risk_lab.data import (
-    RAW_DIR,
+    REFERENCE_SNAPSHOT,
     apply_exclusions,
     build_funds,
     build_prices,
-    latest_snapshot,
     load_exclusions,
     load_raw,
 )
@@ -120,12 +119,12 @@ def test_prices_rejects_duplicate_date(raw):
 
 # ---------- real snapshot ----------
 
-has_snapshot = any(RAW_DIR.glob("funds_*.json"))
+has_snapshot = REFERENCE_SNAPSHOT.exists()
 
 
-@pytest.mark.skipif(not has_snapshot, reason="no snapshot in data/raw")
+@pytest.mark.skipif(not has_snapshot, reason="reference snapshot not found")
 def test_real_snapshot_sanity():
-    raw = load_raw(latest_snapshot())
+    raw = load_raw(REFERENCE_SNAPSHOT)
     funds = build_funds(raw)
     prices = build_prices(raw)
 
@@ -162,9 +161,9 @@ def test_apply_exclusions_fails_on_unknown_row(raw):
         apply_exclusions(prices, exclusions)
 
 
-@pytest.mark.skipif(not has_snapshot, reason="no snapshot in data/raw")
+@pytest.mark.skipif(not has_snapshot, reason="reference snapshot not found")
 def test_real_exclusions_all_match_snapshot():
-    prices = build_prices(load_raw(latest_snapshot()))
+    prices = build_prices(load_raw(REFERENCE_SNAPSHOT))
     exclusions = load_exclusions()
     kept = apply_exclusions(prices, exclusions)
     assert len(prices) - len(kept) == len(exclusions)

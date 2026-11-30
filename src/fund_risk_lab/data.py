@@ -10,6 +10,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = PROJECT_ROOT / "data" / "raw"
 EXCLUSIONS_PATH = PROJECT_ROOT / "data" / "exclusions.csv"
 
+# The snapshot behind every number, chart and finding in README.md and docs/.
+# Scripts use the newest snapshot by default; pass --snapshot with this file
+# to reproduce the README exactly.
+REFERENCE_SNAPSHOT = RAW_DIR / "funds_2026-11-25.json"
+
 
 def latest_snapshot(raw_dir: Path = RAW_DIR) -> Path:
     """Return the newest funds_<date>.json file in raw_dir."""

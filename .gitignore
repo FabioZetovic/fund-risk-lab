@@ -12,8 +12,9 @@ wheels/
 # Pytest cache
 .pytest_cache/
 
-# Raw API snapshots stay local until the analysis snapshot is chosen (phase 3)
+# Raw API snapshots stay local, except the one behind README.md (REFERENCE_SNAPSHOT)
 data/raw/*.json
+!data/raw/funds_2026-11-25.json
 
 # Generated files (recreate with scripts/export_excel.py)
 output/

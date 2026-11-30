@@ -3,6 +3,9 @@
 Run with:  uv run python scripts/make_charts.py
 """
 
+import argparse
+from pathlib import Path
+
 import matplotlib
 
 matplotlib.use("Agg")  # draw to files, no window
@@ -14,6 +17,7 @@ import pandas as pd
 from fund_risk_lab.analysis import eligible, fund_table, vev_by_fund, window_stats
 from fund_risk_lab.data import (
     PROJECT_ROOT,
+    REFERENCE_SNAPSHOT,
     apply_exclusions,
     build_funds,
     build_prices,
@@ -117,7 +121,7 @@ def chart_sri_vs_volatility(analysed: pd.DataFrame) -> None:
 
 def chart_mismatches(differ: pd.DataFrame) -> None:
     d = differ.sort_values("volatility").reset_index(drop=True)
-    fig, ax = plt.subplots(figsize=(8, 4.2))
+    fig, ax = plt.subplots(figsize=(8, 4.8))
     y = np.arange(len(d))
     for i, row in d.iterrows():
         ax.plot([row.volatility * 100, row.vev * 100], [i, i], color=GRID, lw=2, zorder=2)
@@ -135,10 +139,12 @@ def chart_mismatches(differ: pd.DataFrame) -> None:
     ax.set_xlabel("Annualised volatility (%)")
     ax.set_title("Seven differing funds: our measure vs the regulation's VEV",
                  loc="left", fontsize=12, color=TEXT)
-    ax.legend(frameon=False, loc="lower right")
     ax.grid(axis="x", color=GRID, lw=0.6, zorder=0)
     ax.set_ylim(-0.7, len(d) - 0.1)
-    fig.tight_layout()
+    # legend in one row below the chart, outside the data area
+    fig.legend(*ax.get_legend_handles_labels(), frameon=False, loc="lower center", ncol=2,
+               handletextpad=0.4, columnspacing=2.0)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(OUT_DIR / "mismatches_weekly_vs_vev.png", dpi=150)
     plt.close(fig)
 
@@ -170,8 +176,22 @@ def chart_bonds_2022(bonds: pd.DataFrame) -> None:
     plt.close(fig)
 
 
+def snapshot_from_args() -> Path:
+    """--snapshot PATH picks a snapshot; without it, the newest one in data/raw is used."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--snapshot",
+        type=Path,
+        default=None,
+        help=f"snapshot JSON to use (README numbers: {REFERENCE_SNAPSHOT.relative_to(PROJECT_ROOT)})",
+    )
+    args = parser.parse_args()
+    return args.snapshot if args.snapshot is not None else latest_snapshot()
+
+
 def main() -> None:
-    raw = load_raw(latest_snapshot())
+    snapshot = snapshot_from_args()
+    raw = load_raw(snapshot)
     funds = build_funds(raw)
     prices = apply_exclusions(build_prices(raw), load_exclusions())
     analysed = eligible(fund_table(funds, prices))
@@ -188,6 +208,7 @@ def main() -> None:
     chart_sri_vs_volatility(analysed)
     chart_mismatches(differ)
     chart_bonds_2022(bonds)
+    print(f"Snapshot: {snapshot.name}")
     print(f"Wrote 3 charts to {OUT_DIR.relative_to(PROJECT_ROOT)}")
 
 
