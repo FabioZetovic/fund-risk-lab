@@ -9,6 +9,9 @@ Delegated Regulation (EU) 2017/653, Annex II, point 2. This is a simpler
 measure than the regulation's VaR-equivalent volatility, so small
 differences near a band boundary are expected.
 
+"Typical" values are medians of funds of the same type (bond, mixed, equity)
+with the same KID SRI.
+
 ---
 
 ## 1. ZB Adaptive Balanced (mixed): KID SRI 3, measured class 2
@@ -52,3 +55,26 @@ September 2022 and only regained that peak in January 2025, about three and
 a half years after it. Volatility does not depend on the order of returns;
 drawdown does. Taken together, the measured data are consistent with the
 official SRI 4.
+
+---
+
+## 3. Erste MULTI ASSET (mixed): KID SRI 2, measured class 3
+
+| Volatility (weekly) | Volatility (daily, 5 years to KID date) | Worst week | Max drawdown | Monthly VaR 95% |
+|---|---|---|---|---|
+| 5.2% | 4.35% | −3.8% | −19.3% | −4.4% |
+
+The official SRI 2 matches volatility computed from daily prices, as the
+regulation requires: over the five years before the KID date (2026-06-10)
+it is 4.35%, below the 5% boundary. On 16% of days this fund's price does
+not change (it also publishes prices on weekends), and those zero-change
+days pull daily volatility down. From weekly prices the volatility is 5.2%,
+and the maximum drawdown (−19.3%), monthly VaR (−4.4%) and worst week
+(−3.8%) also look like a typical SRI 3 mixed fund (−16.4%, −3.7%, −3.8%).
+The difference in class therefore comes from the way volatility is
+measured, not from the fund behaving differently.
+
+Method note: daily volatility here uses log returns over all published
+prices in the five years to the KID date, annualised by the square root of
+the number of observations per year (about 351), without the Cornish-Fisher
+adjustment.
