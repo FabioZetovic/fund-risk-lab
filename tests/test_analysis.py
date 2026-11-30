@@ -62,3 +62,11 @@ def test_fund_table_keeps_fund_without_prices():
     table = fund_table(funds, prices).set_index("fund_id")
     assert pd.isna(table.loc["wild", "volatility"])
     assert pd.isna(table.loc["wild", "realized_class"])
+
+
+def test_fund_table_worst_week_and_drawdown_dates():
+    table = fund_table(make_funds(), make_prices()).set_index("fund_id")
+    assert table.loc["calm", "worst_week"] == 0
+    # wild's worst week is the fall back from 110 to 100: 100 / 110 - 1
+    assert table.loc["wild", "worst_week"] == pytest.approx(100 / 110 - 1)
+    assert pd.notna(table.loc["wild", "trough_date"])

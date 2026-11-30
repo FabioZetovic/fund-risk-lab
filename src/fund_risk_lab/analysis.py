@@ -21,10 +21,13 @@ def fund_table(funds: pd.DataFrame, prices: pd.DataFrame) -> pd.DataFrame:
         .agg(n_prices=("value", "size"), first_date=("date", "min"), last_date=("date", "max"))
         .reset_index()
     )
-    volatility = volatility_by_fund(weekly_returns(prices)).rename(
-        columns={"n_returns": "n_weekly"}
-    )
-    drawdown = drawdown_by_fund(prices)[["fund_id", "max_drawdown"]]
+    weekly = weekly_returns(prices)
+    volatility = volatility_by_fund(weekly).rename(columns={"n_returns": "n_weekly"})
+    # Worst single week: shows sudden drops that volatility alone averages away.
+    worst_week = weekly.groupby("fund_id")["weekly_return"].min().rename("worst_week").reset_index()
+    drawdown = drawdown_by_fund(prices)[
+        ["fund_id", "max_drawdown", "peak_date", "trough_date", "recovery_date"]
+    ]
     var = var_by_fund(monthly_returns(prices)).rename(columns={"n_returns": "n_monthly"})
 
     columns = ["fund_id", "name", "type", "status", "risk", "risk_source", "risk_date"]
@@ -32,6 +35,7 @@ def fund_table(funds: pd.DataFrame, prices: pd.DataFrame) -> pd.DataFrame:
         funds[columns]
         .merge(history, on="fund_id", how="left")
         .merge(volatility, on="fund_id", how="left")
+        .merge(worst_week, on="fund_id", how="left")
         .merge(drawdown, on="fund_id", how="left")
         .merge(var, on="fund_id", how="left")
     )
