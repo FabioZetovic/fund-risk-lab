@@ -124,3 +124,29 @@ volatility by the square root of time assumes that one day's return does
 not depend on the previous day's, which does not hold here, so daily data
 understate this fund's volatility. The difference in class comes from the
 measurement method, not from the fund behaving differently.
+
+---
+
+## 6. Eurizon Fund – Flexible Equity Strategy (flexible mixed): KID SRI 4, measured class 3
+
+| Volatility (weekly) | Volatility (daily, 5 years to KID date) | Worst week | Max drawdown | Monthly VaR 95% |
+|---|---|---|---|---|
+| 7.1% | 7.1% | −4.8% | −16.0% | −3.3% |
+
+Volatility is 7.1% whether measured from weekly or daily prices, 4.9
+percentage points below the 12% boundary, so neither the boundary nor the
+measurement method explains the gap. The other measures also look like a
+typical SRI 3 mixed fund (worst week −3.8%, drawdown −16.4%, VaR −3.7%).
+It is the only mixed fund in the sample with SRI 4.
+
+Measured on its price history, the fund behaves like SRI 3, but past prices
+only show what the fund did, not what it is allowed to do. It is a flexible
+fund that can change its share of equities, and in its latest monthly report
+about 16% of assets were in short-term government bills and a money market
+fund. For such funds the regulation (Annex II, point 14) uses the highest of
+three VEVs: one from past prices, one from the fund's reference asset mix,
+and one consistent with its risk limit. A fund that could hold mostly
+equities would typically have volatility around that of an SRI 4 equity fund
+(median 14.2% in this sample). A manufacturer may also raise the SRI on its
+own (point 52a). Either would explain the official SRI 4; price data alone
+cannot tell which, so confirming it would need the fund's prospectus.
