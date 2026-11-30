@@ -4,6 +4,9 @@ import pandas as pd
 import pytest
 
 from fund_risk_lab.metrics import (
+    cornish_fisher_var,
+    return_moments,
+    vev_from_var,
     annualised_volatility,
     drawdown_by_fund,
     historical_var,
@@ -205,3 +208,49 @@ def test_mrm_class_bands(volatility, expected):
 
 def test_mrm_class_nan():
     assert math.isnan(mrm_class(float("nan")))
+
+
+# ---------- VEV (Cornish-Fisher) ----------
+
+
+def test_return_moments_known_series():
+    # -1, 0, 1: mean 0, population variance 2/3, symmetric -> skew 0
+    m = return_moments(pd.Series([-1.0, 0.0, 1.0]))
+    assert m["n"] == 3
+    assert m["sigma"] == pytest.approx(math.sqrt(2 / 3))
+    assert m["skew"] == pytest.approx(0.0)
+    # M4 = 2/3, sigma^4 = 4/9 -> kurtosis 1.5 -> excess -1.5
+    assert m["excess_kurtosis"] == pytest.approx(-1.5)
+
+
+def test_return_moments_negative_skew():
+    # one big drop among small gains -> negative skew
+    m = return_moments(pd.Series([0.01, 0.01, 0.01, 0.01, -0.10]))
+    assert m["skew"] < 0
+
+
+def test_cornish_fisher_var_matches_hand_formula():
+    sigma, skew, kurt, n = 0.01, -0.5, 3.0, 1250
+    expected = sigma * math.sqrt(n) * (
+        -1.96 + 0.474 * skew / math.sqrt(n) - 0.0687 * kurt / n + 0.146 * skew**2 / n
+    ) - 0.5 * sigma**2 * n
+    assert cornish_fisher_var(sigma, skew, kurt, n) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("annual_vol, years", [(0.03, 1), (0.10, 5), (0.20, 3)])
+def test_vev_equals_volatility_for_normal_returns(annual_vol, years):
+    # With no skew and no excess kurtosis, VEV should give back the annual volatility.
+    # Not exact: the regulation writes 3.842 for 1.96^2 = 3.8416, a tiny rounding.
+    per_year = 252
+    sigma = annual_vol / math.sqrt(per_year)
+    var = cornish_fisher_var(sigma, 0.0, 0.0, per_year * years)
+    assert vev_from_var(var, years) == pytest.approx(annual_vol, abs=2e-4)
+
+
+def test_fat_tails_and_negative_skew_raise_vev():
+    sigma, n, years = 0.007, 252 * 3, 3
+    normal = vev_from_var(cornish_fisher_var(sigma, 0.0, 0.0, n), years)
+    fat_tails = vev_from_var(cornish_fisher_var(sigma, 0.0, 8.0, n), years)
+    neg_skew = vev_from_var(cornish_fisher_var(sigma, -1.0, 0.0, n), years)
+    assert fat_tails > normal
+    assert neg_skew > normal

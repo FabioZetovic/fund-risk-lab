@@ -1,12 +1,18 @@
 """Build one table with every fund's official risk class next to its measured risk."""
 
+import re
+
+import numpy as np
 import pandas as pd
 
 from fund_risk_lab.metrics import (
+    cornish_fisher_var,
     drawdown_by_fund,
     max_drawdown,
     mrm_class,
+    return_moments,
     var_by_fund,
+    vev_from_var,
     volatility_by_fund,
 )
 from fund_risk_lab.returns import monthly_returns, weekly_returns
@@ -90,3 +96,54 @@ def window_stats(prices: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
         rows,
         columns=["fund_id", "start_date", "end_date", "window_return", "window_drawdown", "window_trough"],
     )
+
+
+def parse_holding_period(text: str) -> float:
+    """Recommended holding period in years from KID text such as '5 godina',
+    'četiri (4) godine', '6 mjeseci' or '1,15 godina'. NaN if there is no number
+    (e.g. 'do dospijeća ...')."""
+    match = re.search(r"\d+(?:,\d+)?", str(text))
+    if match is None:
+        return float("nan")
+    number = float(match.group().replace(",", "."))
+    if "mjes" in str(text):  # mjesec, mjeseca, mjeseci
+        return number / 12
+    return number
+
+
+def vev_by_fund(funds: pd.DataFrame, prices: pd.DataFrame, years_back: int = 5, min_years: float = 2.0) -> pd.DataFrame:
+    """Cornish-Fisher VEV per fund, following Annex II as closely as our data allow.
+
+    - Daily log returns of all real prices in the `years_back` years up to the KID date.
+    - At least `min_years` of data (the regulation's minimum for daily prices), else NaN.
+    - Our assumption: the number of periods per year is how many prices the fund
+      actually published per year in that window (about 250 or about 350 with weekends).
+    """
+    rows = []
+    for fund in funds.itertuples():
+        group = prices[prices["fund_id"] == fund.fund_id].sort_values("date")
+        holding_years = parse_holding_period(fund.horizon)
+        end = fund.risk_date if pd.notna(fund.risk_date) else group["date"].max()
+        window = group[(group["date"] <= end) & (group["date"] > end - pd.DateOffset(years=years_back))]
+        row = {"fund_id": fund.fund_id, "holding_years": holding_years, "vev": float("nan")}
+        if len(window) > 1:
+            span_years = (window["date"].iloc[-1] - window["date"].iloc[0]).days / 365.25
+            log_returns = np.log(window["value"] / window["value"].shift(1)).dropna()
+            row["window_years"] = span_years
+            if span_years >= min_years and pd.notna(holding_years):
+                moments = return_moments(log_returns)
+                per_year = moments["n"] / span_years
+                n_periods = per_year * holding_years
+                var = cornish_fisher_var(
+                    moments["sigma"], moments["skew"], moments["excess_kurtosis"], n_periods
+                )
+                row.update(
+                    skew=moments["skew"],
+                    excess_kurtosis=moments["excess_kurtosis"],
+                    plain_volatility=moments["sigma"] * np.sqrt(per_year),
+                    vev=vev_from_var(var, holding_years),
+                )
+        rows.append(row)
+    result = pd.DataFrame(rows)
+    result["vev_class"] = result["vev"].map(mrm_class).astype("Int64")
+    return result

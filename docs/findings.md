@@ -47,14 +47,20 @@ between the two, slightly closer to SRI 4.
 Two patterns help explain why volatility alone understates this fund's risk.
 First, it usually moves calmly (a typical weekly move of about 1.1%) but
 has occasional sharp drops: its three worst weeks were −4.7% to −5.2%,
-roughly four to five times a typical week. The regulation's Cornish-Fisher
-adjustment raises the risk measure for exactly this kind of fat left tail.
-Second, four of its five worst weeks came in 2022, so the losses built on
-each other: the fund fell 21.3% from its peak in August 2021 to its low in
-September 2022 and only regained that peak in January 2025, about three and
-a half years after it. Volatility does not depend on the order of returns;
-drawdown does. Taken together, the measured data are consistent with the
-official SRI 4.
+roughly four to five times a typical week. Second, four of its five worst
+weeks came in 2022, so the losses built on each other: the fund fell 21.3%
+from its peak in August 2021 to its low in September 2022 and only regained
+that peak in January 2025, about three and a half years after it.
+Volatility does not depend on the order of returns; drawdown does.
+
+Update after computing the regulation's VEV (see "Cornish-Fisher check"
+below): the VEV is 8.07%, still SRI 3. Over a three-year holding period the
+Cornish-Fisher correction is negligible, so the sharp drops do not lift the
+regulation's measure either. The fund's drawdown and VaR look like SRI 4,
+but its price history alone does not produce SRI 4 under the regulation's
+formula. The official class may reflect inputs we do not have (for example
+a manufacturer's decision to raise the SRI, Annex II point 52a); price data
+cannot confirm which.
 
 ---
 
@@ -93,11 +99,16 @@ way volatility is measured does not explain the gap here; daily prices
 move the fund further from SRI 4. The fund has occasional sharp drops: its
 worst week (−7.5%) is about 4.7 times a typical week, and the whole
 −18.5% drawdown happened in about 7 weeks in spring 2025 (peak February,
-low April, back at the peak in October). The regulation's method
-penalises such sudden drops through the Cornish-Fisher adjustment, so the
-official SRI 4 is consistent with the combination of being close to the
-boundary and having sharp drops. This is a hypothesis until the
-Cornish-Fisher VEV is computed.
+low April, back at the peak in October).
+
+We expected the Cornish-Fisher adjustment to lift the regulation's measure
+for such sudden drops. Computing it rejected that: the VEV is 10.60%, still
+SRI 3 (see "Cornish-Fisher check" below). The fund's price history covers
+4.85 of the five years before its KID date, and under the regulation's
+formula it gives SRI 3. The official SRI 4 must come from something our
+price data do not show (for example a manufacturer's decision to raise the
+SRI, Annex II point 52a, or different data used for the missing months); we
+cannot tell which.
 
 ---
 
@@ -203,3 +214,51 @@ Limitation: the SRI values are from current KIDs (dated 2025–2026), whose
 five-year window already includes 2022. We therefore cannot test whether
 the class shown to investors at the end of 2021 anticipated 2022, only how
 the current class lines up with what happened. SRI 3 has only four funds.
+
+---
+
+# Cornish-Fisher check: the regulation's VEV
+
+To test the explanations above, we computed the VaR-equivalent volatility
+(VEV) as Annex II points 11 to 13 define it for Category 2 PRIIPs: daily log
+returns over the five years to each fund's KID date, moments as in point 12
+(population standard deviation, skew, excess kurtosis), Cornish-Fisher VaR
+at 97.5% over the recommended holding period, then VEV. Our assumptions:
+the number of periods per year is how many prices the fund published per
+year in that window, and the holding period is read from the KID text.
+
+| | Funds where class = KID SRI |
+|---|---|
+| Weekly volatility (our main measure) | 66 of 73 |
+| VEV (regulation's formula) | 67 of 73 |
+
+| Fund | KID SRI | Weekly vol. | VEV | VEV class |
+|---|---|---|---|---|
+| ZB Adaptive Balanced | 3 | 4.90% | 4.95% | 2 |
+| ZB World Brands Select | 4 | 8.25% | 8.07% | 3 |
+| Erste MULTI ASSET | 2 | 5.23% | 4.37% | **2** |
+| Eurizon HR Equity World fond | 4 | 11.28% | 10.60% | 3 |
+| Eurizon MS 20 | 2 | 5.25% | 3.80% | **2** |
+| Eurizon Flexible Equity Strategy | 4 | 7.12% | 7.10% | 3 |
+| Eurizon Equity China A | 5 | 18.94% | 20.06% | **5** |
+
+What this shows:
+
+- The regulation's method reproduces the official class for funds 3, 5 and
+  7, confirming that their gaps came from the measurement method (daily
+  prices) rather than from the funds behaving differently.
+- The Cornish-Fisher correction itself is tiny for every fund. Its skew and
+  kurtosis terms are divided by the square root of the number of daily
+  periods in the holding period and by that number (hundreds to thousands),
+  so over holding periods of years the VEV is almost equal to plain daily
+  volatility. Our hypothesis that fat tails lift funds 2 and 4 to SRI 4 is
+  rejected.
+- Fund 1 stays just below 5% (4.95%), still a borderline case.
+- Two funds that matched on weekly volatility do not match on VEV: ZB CEE
+  Equity (KID 4, VEV 11.5%) and Eurizon HR Flexible 30 fond (KID 3, VEV
+  4.6%). Both are within one percentage point of a band boundary.
+
+So even the regulation's formula on the fund's own prices leaves 6 of 73
+funds one class away from the KID, all with the KID class higher. Those
+cases need information beyond prices (manufacturer decisions under point
+52a, the flexible-fund rule in point 14, or different data windows).

@@ -1,7 +1,15 @@
+import math
+
 import pandas as pd
 import pytest
 
-from fund_risk_lab.analysis import eligible, fund_table, window_stats
+from fund_risk_lab.analysis import (
+    eligible,
+    fund_table,
+    parse_holding_period,
+    vev_by_fund,
+    window_stats,
+)
 
 
 def make_funds():
@@ -118,3 +126,32 @@ def test_drawdown_counts_fall_from_starting_price():
     )
     result = window_stats(prices, "2022-01-01", "2022-12-31").set_index("fund_id")
     assert result.loc["a", "window_drawdown"] == pytest.approx(-0.10)
+
+
+# ---------- holding period and VEV per fund ----------
+
+
+@pytest.mark.parametrize(
+    "text, years",
+    [
+        ("5 godina", 5),
+        ("četiri (4) godine", 4),
+        ("6 mjeseci", 0.5),
+        ("1,15 godina", 1.15),
+        ("25 mjeseci", 25 / 12),
+        ("1 mjesec ", 1 / 12),
+    ],
+)
+def test_parse_holding_period(text, years):
+    assert parse_holding_period(text) == pytest.approx(years)
+
+
+def test_parse_holding_period_without_number():
+    assert math.isnan(parse_holding_period("do dospijeća pod-Fonda "))
+
+
+def test_vev_by_fund_needs_two_years_of_data():
+    funds = make_funds().assign(horizon=["3 godine", "3 godine"])
+    prices = make_prices()  # only 30 weeks
+    result = vev_by_fund(funds, prices)
+    assert result["vev"].isna().all()

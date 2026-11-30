@@ -130,3 +130,51 @@ def mrm_class(volatility: float) -> float:
         if volatility < upper:
             return risk_class
     return 7
+
+
+# ---------- VaR-equivalent volatility (VEV), PRIIPs Category 2 ----------
+# Delegated Regulation (EU) 2017/653, Annex II, points 11 to 13
+# (consolidated text 02017R0653-20230101).
+
+
+def return_moments(log_returns: pd.Series) -> dict:
+    """Volatility, skew and excess kurtosis exactly as Annex II point 12 defines them.
+
+    Note: the regulation divides by the number of observations M0 (not M0 - 1),
+    so sigma here is the population standard deviation.
+    """
+    r = log_returns.to_numpy(dtype=float)
+    m0 = len(r)
+    m1 = r.mean()
+    m2 = ((r - m1) ** 2).sum() / m0
+    m3 = ((r - m1) ** 3).sum() / m0
+    m4 = ((r - m1) ** 4).sum() / m0
+    sigma = np.sqrt(m2)
+    return {
+        "n": m0,
+        "sigma": float(sigma),
+        "skew": float(m3 / sigma**3),
+        "excess_kurtosis": float(m4 / sigma**4 - 3),
+    }
+
+
+def cornish_fisher_var(sigma: float, skew: float, excess_kurtosis: float, n_periods: float) -> float:
+    """VaR in return space at 97.5% over the holding period (Annex II point 12).
+
+    n_periods: number of return periods in the recommended holding period.
+    Skew and fat tails move the 97.5% point away from the normal -1.96.
+    """
+    sqrt_n = np.sqrt(n_periods)
+    z = (
+        -1.96
+        + 0.474 * skew / sqrt_n
+        - 0.0687 * excess_kurtosis / n_periods
+        + 0.146 * skew**2 / n_periods
+    )
+    return float(sigma * sqrt_n * z - 0.5 * sigma**2 * n_periods)
+
+
+def vev_from_var(var: float, years: float) -> float:
+    """VaR-equivalent volatility (Annex II point 13): the annual volatility that
+    would give the same 97.5% VaR over `years` if returns were normal."""
+    return float((np.sqrt(3.842 - 2 * var) - 1.96) / np.sqrt(years))
