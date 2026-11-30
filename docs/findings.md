@@ -98,3 +98,29 @@ penalises such sudden drops through the Cornish-Fisher adjustment, so the
 official SRI 4 is consistent with the combination of being close to the
 boundary and having sharp drops. This is a hypothesis until the
 Cornish-Fisher VEV is computed.
+
+---
+
+## 5. Eurizon Manager Selection Fund – MS 20 (mixed, fund of funds): KID SRI 2, measured class 3
+
+| Volatility (weekly) | Volatility (daily, 5 years to KID date) | Worst week | Max drawdown | Monthly VaR 95% |
+|---|---|---|---|---|
+| 5.3% | 3.8% | −2.5% | −17.2% | −3.4% |
+
+Weekly volatility is 5.3%, 0.3 percentage points above the 5% boundary.
+Most of the other measures look like a typical SRI 3 mixed fund: the
+maximum drawdown (−17.2%) is deeper than the typical SRI 3 (−16.4%) and
+the monthly VaR (−3.4%) is closer to SRI 3 (−3.7%) than to SRI 2 (−2.9%);
+only the worst week (−2.5%) matches a typical SRI 2 fund.
+
+Daily volatility, the regulation's price frequency, is 3.8%, inside SRI 2.
+Unlike fund 3, this is not caused by unchanged prices (only 2% of days
+have no change). The fund's price reacts with a delay: part of a market
+move shows up the next day (daily returns have a lag-1 autocorrelation of
+about 0.5), probably because it invests in other funds whose prices are
+themselves published with a lag. Measured over longer steps the
+volatility rises (1 day 3.8%, 2 days 4.7%, 5 days 5.5%). Scaling daily
+volatility by the square root of time assumes that one day's return does
+not depend on the previous day's, which does not hold here, so daily data
+understate this fund's volatility. The difference in class comes from the
+measurement method, not from the fund behaving differently.
