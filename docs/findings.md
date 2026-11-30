@@ -150,3 +150,23 @@ equities would typically have volatility around that of an SRI 4 equity fund
 (median 14.2% in this sample). A manufacturer may also raise the SRI on its
 own (point 52a). Either would explain the official SRI 4; price data alone
 cannot tell which, so confirming it would need the fund's prospectus.
+
+---
+
+## 7. Eurizon Fund – Equity China A (equity): KID SRI 5, measured class 4
+
+| Volatility (weekly) | Volatility (daily, 5 years to KID date) | Worst week | Max drawdown | Monthly VaR 95% |
+|---|---|---|---|---|
+| 18.9% | 20.1% | −6.7% | −54.2% | −9.1% |
+
+Annualised volatility from weekly returns is 18.9%, 1.1 percentage points
+below the 20% boundary between SRI 4 and SRI 5. Measured from daily prices,
+as the regulation requires, it is 20.1%, just inside SRI 5, so the official
+class is consistent with the regulation's measurement method on a fund that
+sits on the boundary. It is the only SRI 5 fund in the sample. Compared with
+a typical SRI 4 equity fund, its volatility is 4.7 percentage points higher
+(14.2%), its monthly VaR is worse (−9.1% vs −6.5%) and its maximum drawdown
+is more than twice as deep (−54.2% vs −24.3%): it fell from a peak in
+February 2021 to a low in February 2024 and is still about 40% below that
+peak. Only its worst single week (−6.7%) is milder than the typical SRI 4
+fund (−8.4%): the losses came as a long decline rather than sudden crashes.
